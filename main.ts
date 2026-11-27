@@ -1,30 +1,41 @@
-// DealHunt — make.fun entry build script.
-// Copies app/ and screenshots/ to the output dir and writes dossier.json.
-import { buildDossier } from './vendor/makefun-frontend.ts';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+// DealHunt hand-in (Node 22, standard library only): the site is this
+// repository's app/ folder — plain static files a browser opens at
+// app/index.html (ES modules, CSS, no build step), its 105 deals held in
+// its own files, nothing loaded over the network, each deal linking out
+// to its store. The program hands it in: it copies app/ and screenshots/
+// from beside this file to /output and writes /output/dossier.json, the
+// summary the judge reads (screenshots, first-load files and bytes, and
+// the source), with the vendored make.fun library. vendor/
+// makefun-frontend.ts is left exactly as the kit shipped it: the scorer
+// requires dossier.json to be byte for byte what its own copy writes.
+//
+// Paths are resolved from this file's own directory, never from the
+// process working directory: the grader runs node from another folder,
+// and process.cwd() would point at the wrong place. Outside the
+// grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-frontend.ts';
 
-// Resolve paths relative to this script, not the working directory:
-// the grader runs `node /bot/main.ts` from a different cwd, so
-// `process.cwd()` would not point at the repo.
 const repoDir = dirname(fileURLToPath(import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-mkdirSync(outDir, { recursive: true });
-for (const dir of ['app', 'screenshots']) {
-  const src = join(repoDir, dir);
-  const dest = join(outDir, dir);
-  if (existsSync(dest)) rmSync(dest, { recursive: true, force: true });
-  if (existsSync(src)) cpSync(src, dest, { recursive: true });
+mkdirSync(out, { recursive: true });
+cpSync(join(repoDir, 'app'), join(out, 'app'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(repoDir, 'screenshots'))) {
+  cpSync(join(repoDir, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
+
+// The scorer's own caps (reference/gate.json): only text_max_bytes shapes
+// the bytes; the others refuse an entry the scorer would refuse (more
+// than 4 screenshots or one over 256 KiB; more than 993 files and
+// directories in app/ or 16 MiB of app files: app/ counts beside
+// /output's own 1000-entry cap, its screenshots/ and dossier.json).
 writeFileSync(
-  join(outDir, 'dossier.json'),
-  buildDossier(outDir, {
-    text_max_bytes: 163840,
-    screenshots: { max: 4, max_bytes: 262144 },
-    app_max_files: 993,
-    app_max_bytes: 16777216,
-  }),
+  join(out, 'dossier.json'),
+  buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
 );
-console.log('Wrote', join(outDir, 'dossier.json'));

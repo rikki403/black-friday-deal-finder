@@ -3,69 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DealHunt — Real Black Friday Deals, Checked 27 Nov 2026</title>
-<meta name="description" content="80 verified Black Friday deals with sale price, regular price, discount and the store link. Every price checked 27 Nov 2026.">
+<title>DealHunt — Black Friday 2026 deal finder: 105 verified deals, 6 stores</title>
+<meta name="description" content="105 real Black Friday and Cyber Monday deals checked 27 Nov 2026 across Amazon, Best Buy, Walmart, Target, Costco and PlayStation Store, each with an honest verdict, a cross-store price compare and a link to the store.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <div class="brand"><span class="brand-mark">DH</span><span class="brand-name">DealHunt</span><span class="brand-tag">BLACK FRIDAY 2026</span></div>
-    <div class="top-stats" id="topStats"></div>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">BLACK FRIDAY &middot; CYBER MONDAY &middot; 2026</p>
+    <h1>DealHunt <span>— the Black Friday deal finder that tells the truth</span></h1>
+    <p class="sub">Every price checked <b>27 Nov 2026</b>. Every deal gets an honest verdict: a real bargain, a good one, an okay one — or a sale that is barely a sale.</p>
+    <div class="stats" id="stats" aria-label="Deal finder totals"></div>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="hero">
-    <div class="hero-main">
-      <h1>Real Black Friday deals. <span class="gold">Real prices.</span></h1>
-      <p class="hero-sub">Every deal below was checked <strong>27 Nov 2026</strong> against the store's own listing — sale price, regular price and discount, with a link to buy it at that store.</p>
-      <p class="verdict-key"><strong>How we call it:</strong> <span class="vk hot">🔥 REAL DEAL — 40%+ off</span> <span class="vk good">✓ GOOD DEAL — 25–39%</span> <span class="vk ok">~ OK — 15–24%</span> <span class="vk modest">⚠ MODEST — under 15%</span><br>
-      The verdict is the discount off the store's own regular price — nothing else. A deep cut on a real regular price is a real deal; a small cut is not.</p>
-    </div>
-    <div class="hero-deals" id="heroDeals"></div>
+  <section class="hero-deals" aria-label="Top deals right now">
+    <h2>Top deals right now</h2>
+    <div class="featured" id="featured"></div>
+    <p class="legend"><b>How a deal earns its badge:</b>
+      <span class="lg real">REAL DEAL — 40%+ off</span>
+      <span class="lg good">GOOD DEAL — 25–39% off</span>
+      <span class="lg ok">OK DEAL — 15–24% off</span>
+      <span class="lg modest">MODEST — under 15% off</span>
+      <span class="lg low">NEW LOW — lowest price ever seen, per the source</span>
+    </p>
   </section>
 
-  <section class="controls" aria-label="Find deals">
-    <div class="controls-row">
-      <input id="search" type="search" placeholder="Search 80 deals — try “AirPods”, “OLED”, “LEGO”…" autocomplete="off" aria-label="Search deals">
-      <select id="sort" aria-label="Sort deals">
-        <option value="discount">Sort: Biggest discount</option>
-        <option value="saving">Sort: Biggest saving ($)</option>
-        <option value="price">Sort: Lowest price</option>
-        <option value="verdict">Sort: Best verdict</option>
-      </select>
-      <select id="minOff" aria-label="Minimum discount">
-        <option value="0">Any discount</option>
-        <option value="15">15%+ off</option>
-        <option value="25">25%+ off</option>
-        <option value="40">40%+ off</option>
-        <option value="50">50%+ off</option>
-      </select>
-      <button id="hotOnly" type="button" title="Show only the deepest cuts">🔥 40%+ only</button>
+  <section class="finder" aria-label="Search and filter deals">
+    <div class="controls">
+      <label class="search">Search deals
+        <input id="q" type="search" placeholder="Try &ldquo;TV&rdquo;, &ldquo;AirPods&rdquo;, &ldquo;LEGO&rdquo;&hellip;" autocomplete="off">
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="discount">Biggest discount %</option>
+          <option value="saving">Biggest saving $</option>
+          <option value="priceAsc">Lowest price</option>
+          <option value="priceDesc">Highest price</option>
+        </select>
+      </label>
+      <label>Minimum discount
+        <select id="min">
+          <option value="0">Any discount</option>
+          <option value="25">25%+ off</option>
+          <option value="40">40%+ off (REAL DEALs)</option>
+          <option value="50">50%+ off</option>
+          <option value="60">60%+ off</option>
+        </select>
+      </label>
+      <button id="clear" type="button">Clear filters</button>
+      <a class="jump" href="#compare-section">Compare stores &darr;</a>
     </div>
-    <div class="pills" id="catPills" role="group" aria-label="Category"></div>
-    <div class="pills stores" id="storeChips" role="group" aria-label="Store"></div>
-    <p class="count" id="count"></p>
+    <div class="pills" id="cats" role="group" aria-label="Filter by category"></div>
+    <div class="pills" id="stores" role="group" aria-label="Filter by store"></div>
+    <p class="count" id="count" role="status"></p>
   </section>
 
-  <section class="grid" id="grid" aria-live="polite"></section>
-  <p class="empty" id="empty" hidden>No deals match. Try a different search or clear a filter.</p>
+  <section aria-label="Deals">
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No deals match those filters. Try clearing the search or lowering the minimum discount.</p>
+  </section>
 
-  <section class="savings" id="savingsBox">
-    <h2>Biggest savings in dollars</h2>
-    <ol class="savings-list" id="savingsList"></ol>
+  <section id="compare-section" aria-label="Cross-store price compare">
+    <h2>Same product, different store — who is actually cheapest?</h2>
+    <p class="section-sub">Nine products sold at two or more stores, each price checked 27 Nov 2026. The cheapest store gets the BEST PRICE tag; a tie means it does not matter where you buy.</p>
+    <div class="compare" id="compare"></div>
+  </section>
+
+  <section class="method" aria-label="How deals were checked">
+    <h2>How every deal was checked</h2>
+    <ol>
+      <li><b>Found in a real roundup or store listing</b> — The Verge, CNET, DealNews, Mashable, BuzzFeed, 9to5Toys, PopSci, Digital Citizen, TradingView/Benzinga, MamaCheaps, Houston News Network and Passionate Penny Pincher, all 26–27 Nov 2026.</li>
+      <li><b>Price read at the store</b> — sale price against the store&rsquo;s own regular price. The discount % on each card is computed from those two numbers, so the math always adds up.</li>
+      <li><b>Verdict by depth, not hype</b> — 40%+ is a REAL DEAL, 25–39% GOOD, 15–24% OK, under 15% MODEST. Weak sales stay on the page and say so: the Nintendo Switch 2 bundle is 9% off and labelled MODEST.</li>
+      <li><b>New lows only with evidence</b> — a NEW LOW badge appears only where a source calls the price an all-time low or best price ever (AirPods Pro 3, AirTag, Sony WH-1000XM6).</li>
+      <li><b>Two rows left out on purpose</b> — deals whose product name or price could not be pinned to a store were not shipped rather than guessed.</li>
+    </ol>
+    <p id="checked-note"></p>
+    <p class="sources">Sources: The Verge &middot; CNET &middot; DealNews &middot; Mashable &middot; BuzzFeed &middot; 9to5Toys &middot; PopSci &middot; Digital Citizen &middot; TradingView/Benzinga &middot; MamaCheaps &middot; Houston News Network &middot; Passionate Penny Pincher &middot; BestReviews. DealHunt is an independent finder and is not affiliated with any store. Store links open the product (or the store&rsquo;s search for it) in a new tab.</p>
   </section>
 </main>
 
-<footer>
+<footer class="foot">
   <div class="wrap">
-    <p><strong>All prices checked 27 Nov 2026 against the store listing.</strong> Prices change fast on Black Friday — verify at the store before buying. Discounts are computed from the store's sale price vs its own regular price.</p>
-    <p>Sources: The Verge · CNET · DealNews · Mashable · BuzzFeed · 9to5Toys · BestReviews · Houston News Network · Passionate Penny Pincher. DealHunt is an independent deal finder and is not affiliated with Amazon, Best Buy, Target, Costco or PlayStation.</p>
+    <p><b>DealHunt</b> — Black Friday &amp; Cyber Monday 2026. 105 verified deals &middot; 6 stores &middot; all prices checked 27 Nov 2026. Prices change fast: verify at the store before you buy.</p>
   </div>
 </footer>
 
-<script src="deals.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
