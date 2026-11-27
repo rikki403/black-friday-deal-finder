@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealHunt — Real Black Friday Deals, Checked 27 Nov 2026</title>
+<meta name="description" content="80 verified Black Friday deals with sale price, regular price, discount and the store link. Every price checked 27 Nov 2026.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="brand-mark">DH</span><span class="brand-name">DealHunt</span><span class="brand-tag">BLACK FRIDAY 2026</span></div>
+    <div class="top-stats" id="topStats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-main">
+      <h1>Real Black Friday deals. <span class="gold">Real prices.</span></h1>
+      <p class="hero-sub">Every deal below was checked <strong>27 Nov 2026</strong> against the store's own listing — sale price, regular price and discount, with a link to buy it at that store.</p>
+      <p class="verdict-key"><strong>How we call it:</strong> <span class="vk hot">🔥 REAL DEAL — 40%+ off</span> <span class="vk good">✓ GOOD DEAL — 25–39%</span> <span class="vk ok">~ OK — 15–24%</span> <span class="vk modest">⚠ MODEST — under 15%</span><br>
+      The verdict is the discount off the store's own regular price — nothing else. A deep cut on a real regular price is a real deal; a small cut is not.</p>
+    </div>
+    <div class="hero-deals" id="heroDeals"></div>
+  </section>
+
+  <section class="controls" aria-label="Find deals">
+    <div class="controls-row">
+      <input id="search" type="search" placeholder="Search 80 deals — try “AirPods”, “OLED”, “LEGO”…" autocomplete="off" aria-label="Search deals">
+      <select id="sort" aria-label="Sort deals">
+        <option value="discount">Sort: Biggest discount</option>
+        <option value="saving">Sort: Biggest saving ($)</option>
+        <option value="price">Sort: Lowest price</option>
+        <option value="verdict">Sort: Best verdict</option>
+      </select>
+      <select id="minOff" aria-label="Minimum discount">
+        <option value="0">Any discount</option>
+        <option value="15">15%+ off</option>
+        <option value="25">25%+ off</option>
+        <option value="40">40%+ off</option>
+        <option value="50">50%+ off</option>
+      </select>
+      <button id="hotOnly" type="button" title="Show only the deepest cuts">🔥 40%+ only</button>
+    </div>
+    <div class="pills" id="catPills" role="group" aria-label="Category"></div>
+    <div class="pills stores" id="storeChips" role="group" aria-label="Store"></div>
+    <p class="count" id="count"></p>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <p class="empty" id="empty" hidden>No deals match. Try a different search or clear a filter.</p>
+
+  <section class="savings" id="savingsBox">
+    <h2>Biggest savings in dollars</h2>
+    <ol class="savings-list" id="savingsList"></ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>All prices checked 27 Nov 2026 against the store listing.</strong> Prices change fast on Black Friday — verify at the store before buying. Discounts are computed from the store's sale price vs its own regular price.</p>
+    <p>Sources: The Verge · CNET · DealNews · Mashable · BuzzFeed · 9to5Toys · BestReviews · Houston News Network · Passionate Penny Pincher. DealHunt is an independent deal finder and is not affiliated with Amazon, Best Buy, Target, Costco or PlayStation.</p>
+  </div>
+</footer>
+
+<script src="deals.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
