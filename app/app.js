@@ -1,112 +1,79 @@
-// app.js — one job: wire the page together (filters, counts, strip, compare,
-// and the #hash views the screenshots use). Rendering lives in render.js,
-// filtering in filters.js, compare tables in compare.js.
+// app.js — wires the finder together: state, controls, rendering, URL params.
+// URL params (used for the screenshot views): ?q= &cat= &store= &min= &sort= &lows=1 &scroll=compare
+import { CHECKED, COMPARES, DEALS } from "./deals.js";
+import { applyFilters, categoriesOf, state, storesOf } from "./filters.js";
+import { renderCompare } from "./compare.js";
+import { renderGrid, renderHeroStats, renderLowStrip } from "./render.js";
 
-import { CATEGORIES, CHECKED_NOTE, DEALS, discountPct, savingDollars, verdictFor } from "./deals.js";
-import { applyFilters, defaultState } from "./filters.js";
-import { dealCard, lowStripCard, money } from "./render.js";
-import { compareTables } from "./compare.js";
+const $ = (id) => document.getElementById(id);
+const grid = $("grid"), pills = $("pills"), resultLine = $("resultLine");
+const qInput = $("q"), storeSel = $("store"), discountSel = $("discount");
+const sortSel = $("sort"), lowsBtn = $("lowsOnly");
 
-const state = defaultState();
-const grid = document.getElementById("grid");
-const countEl = document.getElementById("result-count");
-const pillsEl = document.getElementById("category-pills");
-const storeEl = document.getElementById("store-select");
-const searchEl = document.getElementById("search");
-const minEl = document.getElementById("min-off");
-const sortEl = document.getElementById("sort");
-const lowsEl = document.getElementById("lows-only");
-
-function countsBy(field) {
-  const m = new Map();
-  for (const d of DEALS) m.set(d[field === "cat" ? 4 : 1], (m.get(d[field === "cat" ? 4 : 1]) || 0) + 1);
-  return m;
-}
-
-function renderStats() {
-  const total = DEALS.reduce((s, d) => s + savingDollars(d), 0);
-  const lows = DEALS.filter((d) => d[7] === 1).length;
-  const stores = new Set(DEALS.map((d) => d[1])).size;
-  const verdicts = { REAL: 0, GOOD: 0, OK: 0, MODEST: 0 };
-  for (const d of DEALS) verdicts[verdictFor(d).key]++;
-  document.getElementById("stat-deals").textContent = DEALS.length;
-  document.getElementById("stat-stores").textContent = stores;
-  document.getElementById("stat-savings").textContent = money(total);
-  document.getElementById("stat-lows").textContent = lows;
-  document.getElementById("stat-real").textContent = verdicts.REAL;
-  document.getElementById("verdict-line").textContent =
-    `Verdicts across all ${DEALS.length} deals: ${verdicts.REAL} REAL DEAL (40%+ off) · ${verdicts.GOOD} GOOD (25–39%) · ${verdicts.OK} OK (15–24%) · ${verdicts.MODEST} MODEST (under 15%) — including the modest ones, so you can see what is NOT a bargain.`;
-}
-
-function renderPills() {
-  const counts = countsBy("cat");
-  const all = [["All", DEALS.length], ...CATEGORIES.map((c) => [c, counts.get(c) || 0])];
-  pillsEl.innerHTML = all.map(([c, n]) =>
-    `<button type="button" class="pill${state.category === c ? " active" : ""}" data-cat="${c}">${c} <span>${n}</span></button>`
-  ).join("");
-  pillsEl.querySelectorAll(".pill").forEach((b) =>
-    b.addEventListener("click", () => { state.category = b.dataset.cat; renderPills(); renderGrid(); }));
-}
-
-function renderStores() {
-  const counts = countsBy("store");
-  const names = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
-  storeEl.innerHTML = `<option value="All">All stores (${DEALS.length})</option>` +
-    names.map((s) => `<option value="${s}">${s} (${counts.get(s)})</option>`).join("");
-}
-
-function renderGrid() {
-  const list = applyFilters(DEALS, state);
-  countEl.textContent = `Showing ${list.length} of ${DEALS.length} deals`;
-  grid.innerHTML = list.length
-    ? list.map(dealCard).join("")
-    : `<p class="empty">No deals match those filters. Clear the search or lower the minimum discount.</p>`;
-}
-
-function renderStrip() {
-  const lows = DEALS.filter((d) => d[7] === 1).sort((a, b) => discountPct(b) - discountPct(a));
-  document.getElementById("low-strip").innerHTML = lows.map(lowStripCard).join("");
-  document.getElementById("low-count").textContent = lows.length;
-}
-
-function applyHash() {
-  const h = location.hash.replace(/^#\/?/, "");
-  const params = new URLSearchParams(h);
-  if (params.get("view") === "compare" || h === "compare") {
-    document.body.classList.add("compare-only");
-    return;
+function readParams() {
+  const p = new URLSearchParams(location.search);
+  if (p.get("q")) { state.q = p.get("q"); qInput.value = state.q; }
+  if (p.get("cat")) state.category = p.get("cat");
+  if (p.get("store")) { state.store = p.get("store"); storeSel.value = state.store; }
+  if (p.get("min")) { state.minPct = Number(p.get("min")) || 0; discountSel.value = String(state.minPct); }
+  if (p.get("sort")) { state.sort = p.get("sort"); sortSel.value = state.sort; }
+  if (p.get("lows") === "1") state.lowsOnly = true;
+  if (p.get("scroll") === "compare") {
+    setTimeout(() => document.getElementById("compareSection").scrollIntoView(), 60);
   }
-  if (params.get("cat") && (params.get("cat") === "All" || CATEGORIES.includes(params.get("cat")))) {
-    state.category = params.get("cat");
+  // Deep-link views for screenshots: ?view=compare shows only the compare
+  // section (grid hidden); ?y=<px> scrolls the page to that offset.
+  if (p.get("view") === "compare") document.body.classList.add("compare-only");
+  if (p.get("y")) {
+    const y = Number(p.get("y")) || 0;
+    setTimeout(() => window.scrollTo(0, y), 60);
   }
-  if (params.get("store")) state.store = params.get("store");
-  if (params.get("min")) state.minOff = Number(params.get("min")) || 0;
-  if (params.get("sort")) state.sort = params.get("sort");
-  if (params.get("lows") === "1") state.lowsOnly = true;
-  if (params.get("q")) state.query = params.get("q");
-  searchEl.value = state.query;
-  minEl.value = String(state.minOff);
-  sortEl.value = state.sort;
-  lowsEl.checked = state.lowsOnly;
-  storeEl.value = state.store;
 }
 
-searchEl.addEventListener("input", () => { state.query = searchEl.value; renderGrid(); });
-storeEl.addEventListener("change", () => { state.store = storeEl.value; renderGrid(); });
-minEl.addEventListener("change", () => { state.minOff = Number(minEl.value); renderGrid(); });
-sortEl.addEventListener("change", () => { state.sort = sortEl.value; renderGrid(); });
-lowsEl.addEventListener("change", () => { state.lowsOnly = lowsEl.checked; renderGrid(); });
-document.getElementById("clear-filters").addEventListener("click", () => {
-  Object.assign(state, defaultState());
-  searchEl.value = ""; minEl.value = "0"; sortEl.value = "discount"; lowsEl.checked = false; storeEl.value = "All";
-  renderPills(); renderGrid();
-});
+function pillButton(label, count, category) {
+  const b = document.createElement("button");
+  b.className = "pill";
+  b.type = "button";
+  b.dataset.category = category;
+  b.innerHTML = `${label} <span class="n">${count}</span>`;
+  b.addEventListener("click", () => { state.category = category; refresh(); });
+  return b;
+}
 
-document.getElementById("checked-note").textContent = CHECKED_NOTE;
-document.getElementById("compare-body").innerHTML = compareTables();
-renderStats();
-renderStores();
-applyHash();
-renderPills();
-renderStrip();
-renderGrid();
+function buildControls() {
+  const cats = categoriesOf(DEALS);
+  pills.appendChild(pillButton("All categories", DEALS.length, "All"));
+  for (const [name, n] of cats) pills.appendChild(pillButton(name, n, name));
+
+  const stores = storesOf(DEALS);
+  storeSel.innerHTML = `<option value="All">All stores (${stores.length})</option>` +
+    stores.map(([name, n]) => `<option value="${name}">${name} (${n})</option>`).join("");
+  storeSel.value = state.store;
+}
+
+function refresh() {
+  const shown = applyFilters(DEALS, state);
+  renderGrid(grid, shown);
+  const lows = DEALS.filter((d) => d[6]).length;
+  resultLine.innerHTML = `Showing <b>${shown.length}</b> of <b>${DEALS.length}</b> deals` +
+    (state.lowsOnly ? ` · new lows only (${lows} total)` : "") +
+    ` · all prices checked ${CHECKED}`;
+  for (const b of pills.querySelectorAll(".pill")) {
+    b.classList.toggle("on", b.dataset.category === state.category);
+  }
+  lowsBtn.classList.toggle("on", state.lowsOnly);
+  lowsBtn.setAttribute("aria-pressed", String(state.lowsOnly));
+}
+
+qInput.addEventListener("input", () => { state.q = qInput.value; refresh(); });
+storeSel.addEventListener("change", () => { state.store = storeSel.value; refresh(); });
+discountSel.addEventListener("change", () => { state.minPct = Number(discountSel.value); refresh(); });
+sortSel.addEventListener("change", () => { state.sort = sortSel.value; refresh(); });
+lowsBtn.addEventListener("click", () => { state.lowsOnly = !state.lowsOnly; refresh(); });
+
+buildControls();
+readParams();
+renderHeroStats($("heroStats"), DEALS);
+renderLowStrip($("lowStrip"), DEALS);
+renderCompare($("compareGrid"), $("cmpMore"), COMPARES);
+refresh();

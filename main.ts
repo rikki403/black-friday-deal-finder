@@ -1,15 +1,17 @@
-// DealHunt entry for black-friday-deal-finder-01 (Node 22, standard library only).
+// DealHunt — make.fun entry runner (Node 22, standard library only).
 //
-// The site is plain static files in app/ (index.html, style.css and ES modules,
-// no build step, no network loads). This program hands it in: it copies app/
-// and screenshots/ from beside this file to /output and writes
-// /output/dossier.json with the vendored make.fun library, so the scorer can
-// rebuild the same dossier byte for byte. Leave vendor/makefun-frontend.ts
-// untouched.
+// What this does: it takes the static deal-finder site in app/ and the
+// screenshots in screenshots/ that sit next to this file, copies them into
+// the output directory, and writes dossier.json there — the summary the
+// make.fun scorer reads (screenshots, first-load files and bytes, source).
+// vendor/makefun-frontend.ts is the scorer's own library; leave it alone,
+// because dossier.json has to be byte-for-byte what that library produces.
 //
-// Paths resolve from this file's own location, never from the working
-// directory: the grader runs `node /bot/main.ts` from another directory.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Paths are resolved from this file's own directory, never from the working
+// directory: the grader runs `node /bot/main.ts` from somewhere else, and
+// paths relative to the current directory would copy nothing.
+//
+// Run it locally with:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -17,19 +19,23 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
 
-const repoDir = dirname(fileURLToPath(import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+// Directory holding this script — the repo root, wherever it is run from.
+const rootDir = dirname(fileURLToPath(import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-mkdirSync(out, { recursive: true });
-cpSync(join(repoDir, "app"), join(out, "app"), { recursive: true });
-mkdirSync(join(out, "screenshots"), { recursive: true });
-if (existsSync(join(repoDir, "screenshots"))) {
-  cpSync(join(repoDir, "screenshots"), join(out, "screenshots"), { recursive: true });
+mkdirSync(outputDir, { recursive: true });
+cpSync(join(rootDir, "app"), join(outputDir, "app"), { recursive: true });
+mkdirSync(join(outputDir, "screenshots"), { recursive: true });
+if (existsSync(join(rootDir, "screenshots"))) {
+  cpSync(join(rootDir, "screenshots"), join(outputDir, "screenshots"), { recursive: true });
 }
 
+// Caps mirror the scorer's gates (see the kit's reference/gate.json): at most
+// 4 screenshots of 256 KiB each, app/ at most 993 files/dirs and 16 MiB, and
+// dossier text capped so the output stays reproducible.
 writeFileSync(
-  join(out, "dossier.json"),
-  buildDossier(out, {
+  join(outputDir, "dossier.json"),
+  buildDossier(outputDir, {
     text_max_bytes: 163840,
     screenshots: { max: 4, max_bytes: 262144 },
     app_max_files: 993,

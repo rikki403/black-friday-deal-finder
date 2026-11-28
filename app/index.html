@@ -3,76 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DealHunt — Real Black Friday Deals 2026, Checked 27–28 Nov</title>
-<meta name="description" content="186 verified Black Friday and Cyber Monday deals from 12 stores, each with sale price, regular price, discount and an honest verdict. Checked 27–28 Nov 2026.">
+<title>DealHunt — Real Black Friday Deal Finder 2026</title>
+<meta name="description" content="327 verified Black Friday deals from 37 stores, every price checked 28 Nov 2026, with a really-a-deal verdict on each one.">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <span class="logo">Deal<b>Hunt</b></span>
-  <span class="tag">BLACK FRIDAY 2026</span>
-  <span class="note" id="checked-note">Prices checked 27–28 Nov 2026.</span>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>Deal<span class="hunt">Hunt</span></h1>
+      <span class="tagline">Real Black Friday deals — checked, priced, and verdicts given. No fake sales.</span>
+    </div>
+    <div class="hero-stats" id="heroStats"></div>
+  </div>
 </header>
 
-<section class="hero">
-  <h1>Real Black Friday deals, <span>checked twice.</span></h1>
-  <p class="sub">Every price below was read at the named store or in a deals roundup that names the store, on 27–28 Nov 2026. No inflated “was” prices, no mystery links: each card shows the sale price, the regular price, the discount, the source, and whether it is really a deal.</p>
-  <div class="stats">
-    <div class="stat"><b id="stat-deals">186</b><span>verified deals</span></div>
-    <div class="stat"><b id="stat-stores">12</b><span>stores</span></div>
-    <div class="stat"><b id="stat-savings">$37,812.64</b><span>total savings vs regular</span></div>
-    <div class="stat"><b id="stat-lows">14</b><span>new all-time lows</span></div>
-    <div class="stat"><b id="stat-real">100</b><span>REAL DEALs (40%+ off)</span></div>
+<main>
+  <section class="lows" aria-label="New lowest prices">
+    <h2><span class="flame">&#128293;</span> New lows — lowest prices we have ever tracked</h2>
+    <div class="low-strip" id="lowStrip"></div>
+  </section>
+
+  <div class="filters">
+    <div class="filter-row">
+      <input type="search" id="q" placeholder="Search deals — try &quot;AirPods&quot;, &quot;OLED&quot;, &quot;LEGO&quot;…" aria-label="Search deals">
+      <select id="store" aria-label="Filter by store"></select>
+      <select id="discount" aria-label="Filter by discount">
+        <option value="0">Any discount</option>
+        <option value="40">40%+ off</option>
+        <option value="30">30%+ off</option>
+        <option value="25">25%+ off</option>
+        <option value="15">15%+ off</option>
+      </select>
+      <select id="sort" aria-label="Sort deals">
+        <option value="saving">Biggest saving $</option>
+        <option value="pct">Biggest discount %</option>
+        <option value="price">Lowest price</option>
+        <option value="name">Name A–Z</option>
+      </select>
+      <button class="toggle" id="lowsOnly" type="button" aria-pressed="false">New lows only</button>
+    </div>
+    <div class="pills" id="pills"></div>
   </div>
-  <p class="legend" id="verdict-line">Verdicts across all deals: REAL DEAL (40%+ off) · GOOD (25–39%) · OK (15–24%) · MODEST (under 15%).</p>
-</section>
 
-<section class="newlows" aria-label="New lowest prices">
-  <h2>★ NEW LOWS — lowest price ever tracked <span>(<span id="low-count">14</span> deals — tap one to see it at the store)</span></h2>
-  <div class="lowstrip" id="low-strip"></div>
-</section>
+  <p class="result-line" id="resultLine"></p>
+  <div class="grid" id="grid"></div>
 
-<div class="filterbar">
-  <div class="filter-row">
-    <input type="search" id="search" placeholder="Search deals, stores, categories…" aria-label="Search deals">
-    <select id="store-select" aria-label="Filter by store"><option value="All">All stores</option></select>
-    <select id="min-off" aria-label="Minimum discount">
-      <option value="0">Any discount</option>
-      <option value="25">25%+ off</option>
-      <option value="40">40%+ off</option>
-      <option value="50">50%+ off</option>
-      <option value="60">60%+ off</option>
-    </select>
-    <select id="sort" aria-label="Sort deals">
-      <option value="discount">Sort: biggest discount</option>
-      <option value="saving" selected>Sort: biggest saving $</option>
-      <option value="price">Sort: lowest price</option>
-      <option value="verdict">Sort: best verdict</option>
-      <option value="lows">Sort: new lows first</option>
-    </select>
-    <label class="lows-check"><input type="checkbox" id="lows-only"> New lows only</label>
-    <button type="button" class="clear-btn" id="clear-filters">Clear</button>
-    <span id="result-count">Showing 186 of 186 deals</span>
-  </div>
-  <div class="pills" id="category-pills"></div>
-</div>
+  <section class="compare" id="compareSection" aria-label="Same product at more than one store">
+    <h2>Same product, different store — who is cheapest?</h2>
+    <div class="compare-grid" id="compareGrid"></div>
+    <p class="cmp-more" id="cmpMore"></p>
+  </section>
 
-<main class="grid" id="grid"></main>
+  <section class="explain" aria-label="How the verdict is decided">
+    <h2>How we decide “really a deal”</h2>
+    <p>Every price on this page was checked on <b>28 Nov 2026</b> against the store listing or a reputable roundup that names the store (The Verge, CNET, DealNews, Tom’s Guide, PC Guide, Business Insider, Bob Vila, Hunt4Freebies, Digital Trends). The verdict comes from discount depth plus evidence:</p>
+    <div class="keys">
+      <span class="verdict real">REAL DEAL — 40%+ off, or a new lowest price ever tracked</span>
+      <span class="verdict good">GOOD DEAL — 25–39% off a real regular price</span>
+      <span class="verdict ok">OK DEAL — 15–24% off</span>
+      <span class="verdict modest">MODEST — under 15% off, shown so you can see the difference</span>
+    </div>
+    <p>“New low” means the lowest price we — or the source that reported it — have ever tracked for that product. Prices change fast on Black Friday; always verify at the store before you buy.</p>
+  </section>
 
-<section class="compare" id="compare">
-  <h2>Same product, different stores — who is cheapest?</h2>
-  <p>14 products sold at two or more stores this Black Friday. The cheapest listing in each group is tagged BEST PRICE. Prices checked 27–28 Nov 2026.</p>
-  <div id="compare-body"></div>
-</section>
+  <footer>
+    <p>DealHunt — a static, offline Black Friday deal finder. All 327 deals were found and checked by an AI agent on 28 Nov 2026. Prices are in US dollars and were the store prices at check time; they may change or sell out.</p>
+    <p>Sources: The Verge, CNET, DealNews, Tom’s Guide, PC Guide, Business Insider, Bob Vila, Hunt4Freebies, Digital Trends, 9to5Toys, Mashable. Store links go to the product at that store. This site is not affiliated with any retailer.</p>
+  </footer>
+</main>
 
-<section class="how">
-  <h2>How we call it a deal</h2>
-  <p><span class="badge v-real">REAL DEAL</span> 40% or more off the store’s own regular price. <span class="badge v-good">GOOD DEAL</span> 25–39% off. <span class="badge v-ok">OK DEAL</span> 15–24% off. <span class="badge v-modest">MODEST</span> under 15% — a real discount, but barely a bargain, and we show it anyway so the good ones mean something.</p>
-  <p><span class="badge newlow">★ NEW LOW</span> means a source that tracks prices (9to5Toys, MacRumors, BuzzFeed) calls this the lowest price ever for the product — only 14 of the 186 deals earn it, and only where a source says so.</p>
-  <p class="fine">Sources: The Verge, CNET, DealNews, Mashable, BuzzFeed, 9to5Toys, MacRumors, The Shortcut, TradingView, WalletHub, Hunt4Freebies, Houston News Network, Passionate Penny Pincher, and live store-page checks on 28 Nov 2026. Deal links go to the store’s exact product page where the roundup published one, otherwise to the store’s search for that exact product. Prices change and stock runs out — verify at the store before buying. DealHunt is an independent finder and is not affiliated with any store named here.</p>
-</section>
-
-<footer>DealHunt · Black Friday 2026 · 186 deals · 12 stores · All prices checked 27–28 Nov 2026.</footer>
+<script type="module" src="app.js"></script>
 </body>
 </html>
