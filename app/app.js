@@ -1,79 +1,61 @@
-// app.js — wires the finder together: state, controls, rendering, URL params.
-// URL params (used for the screenshot views): ?q= &cat= &store= &min= &sort= &lows=1 &scroll=compare
-import { CHECKED, COMPARES, DEALS } from "./deals.js";
-import { applyFilters, categoriesOf, state, storesOf } from "./filters.js";
-import { renderCompare } from "./compare.js";
-import { renderGrid, renderHeroStats, renderLowStrip } from "./render.js";
+/* DealHunt app wiring: stats, strip, picks, filters, compare. */
+(function () {
+  "use strict";
 
-const $ = (id) => document.getElementById(id);
-const grid = $("grid"), pills = $("pills"), resultLine = $("resultLine");
-const qInput = $("q"), storeSel = $("store"), discountSel = $("discount");
-const sortSel = $("sort"), lowsBtn = $("lowsOnly");
+  function fmt(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
 
-function readParams() {
-  const p = new URLSearchParams(location.search);
-  if (p.get("q")) { state.q = p.get("q"); qInput.value = state.q; }
-  if (p.get("cat")) state.category = p.get("cat");
-  if (p.get("store")) { state.store = p.get("store"); storeSel.value = state.store; }
-  if (p.get("min")) { state.minPct = Number(p.get("min")) || 0; discountSel.value = String(state.minPct); }
-  if (p.get("sort")) { state.sort = p.get("sort"); sortSel.value = state.sort; }
-  if (p.get("lows") === "1") state.lowsOnly = true;
-  if (p.get("scroll") === "compare") {
-    setTimeout(() => document.getElementById("compareSection").scrollIntoView(), 60);
+  function init() {
+    var totalSave = DEALS.reduce(function (sum, d) { return sum + d.save; }, 0);
+    var lows = DEALS.filter(function (d) { return d.nl; }).length;
+    var stores = {};
+    DEALS.forEach(function (d) { stores[d.s] = true; });
+    document.getElementById("stat-deals").textContent = DEALS.length;
+    document.getElementById("stat-stores").textContent = Object.keys(stores).length;
+    document.getElementById("stat-lows").textContent = lows;
+    document.getElementById("stat-save").textContent = fmt(totalSave);
+
+    DealHuntRender.renderStrip();
+    DealHuntRender.renderPicks();
+    DealHuntFilters.renderPills();
+    DealHuntFilters.renderStoreOptions();
+    DealHuntCompare.renderCompare();
+    DealHuntFilters.refresh();
+
+    var st = DealHuntFilters.state;
+
+    document.getElementById("search").addEventListener("input", function (e) {
+      st.query = e.target.value;
+      DealHuntFilters.refresh();
+    });
+    document.getElementById("store-filter").addEventListener("change", function (e) {
+      st.store = e.target.value;
+      DealHuntFilters.refresh();
+    });
+    document.getElementById("discount-filter").addEventListener("change", function (e) {
+      st.minPct = parseInt(e.target.value, 10) || 0;
+      DealHuntFilters.refresh();
+    });
+    document.getElementById("sort").addEventListener("change", function (e) {
+      st.sort = e.target.value;
+      DealHuntFilters.refresh();
+    });
+    document.getElementById("lows-only").addEventListener("change", function (e) {
+      st.lowsOnly = e.target.checked;
+      DealHuntFilters.refresh();
+    });
+    document.getElementById("category-pills").addEventListener("click", function (e) {
+      var btn = e.target.closest(".pill");
+      if (!btn) return;
+      st.category = btn.getAttribute("data-cat");
+      var pills = document.querySelectorAll("#category-pills .pill");
+      pills.forEach(function (p) { p.classList.toggle("active", p === btn); });
+      DealHuntFilters.refresh();
+    });
   }
-  // Deep-link views for screenshots: ?view=compare shows only the compare
-  // section (grid hidden); ?y=<px> scrolls the page to that offset.
-  if (p.get("view") === "compare") document.body.classList.add("compare-only");
-  if (p.get("y")) {
-    const y = Number(p.get("y")) || 0;
-    setTimeout(() => window.scrollTo(0, y), 60);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
-}
-
-function pillButton(label, count, category) {
-  const b = document.createElement("button");
-  b.className = "pill";
-  b.type = "button";
-  b.dataset.category = category;
-  b.innerHTML = `${label} <span class="n">${count}</span>`;
-  b.addEventListener("click", () => { state.category = category; refresh(); });
-  return b;
-}
-
-function buildControls() {
-  const cats = categoriesOf(DEALS);
-  pills.appendChild(pillButton("All categories", DEALS.length, "All"));
-  for (const [name, n] of cats) pills.appendChild(pillButton(name, n, name));
-
-  const stores = storesOf(DEALS);
-  storeSel.innerHTML = `<option value="All">All stores (${stores.length})</option>` +
-    stores.map(([name, n]) => `<option value="${name}">${name} (${n})</option>`).join("");
-  storeSel.value = state.store;
-}
-
-function refresh() {
-  const shown = applyFilters(DEALS, state);
-  renderGrid(grid, shown);
-  const lows = DEALS.filter((d) => d[6]).length;
-  resultLine.innerHTML = `Showing <b>${shown.length}</b> of <b>${DEALS.length}</b> deals` +
-    (state.lowsOnly ? ` · new lows only (${lows} total)` : "") +
-    ` · all prices checked ${CHECKED}`;
-  for (const b of pills.querySelectorAll(".pill")) {
-    b.classList.toggle("on", b.dataset.category === state.category);
-  }
-  lowsBtn.classList.toggle("on", state.lowsOnly);
-  lowsBtn.setAttribute("aria-pressed", String(state.lowsOnly));
-}
-
-qInput.addEventListener("input", () => { state.q = qInput.value; refresh(); });
-storeSel.addEventListener("change", () => { state.store = storeSel.value; refresh(); });
-discountSel.addEventListener("change", () => { state.minPct = Number(discountSel.value); refresh(); });
-sortSel.addEventListener("change", () => { state.sort = sortSel.value; refresh(); });
-lowsBtn.addEventListener("click", () => { state.lowsOnly = !state.lowsOnly; refresh(); });
-
-buildControls();
-readParams();
-renderHeroStats($("heroStats"), DEALS);
-renderLowStrip($("lowStrip"), DEALS);
-renderCompare($("compareGrid"), $("cmpMore"), COMPARES);
-refresh();
+})();

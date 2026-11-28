@@ -1,52 +1,74 @@
-// filters.js — search, category/store/discount filtering, sorting.
-// Pure functions over the deal rows so the UI wiring in app.js stays thin.
-import { verdictOf } from "./deals.js";
+/* DealHunt filters: search, category, store, discount, sort, new-lows toggle. */
+(function () {
+  "use strict";
 
-// One shared state object; app.js owns it and re-renders on change.
-export const state = {
-  q: "",
-  category: "All",
-  store: "All",
-  minPct: 0,
-  sort: "saving",
-  lowsOnly: false,
-};
+  var state = {
+    query: "",
+    category: "All",
+    store: "All",
+    minPct: 0,
+    lowsOnly: false,
+    sort: "save"
+  };
 
-export function categoriesOf(deals) {
-  const counts = new Map();
-  for (const d of deals) counts.set(d[2], (counts.get(d[2]) || 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-}
-
-export function storesOf(deals) {
-  const counts = new Map();
-  for (const d of deals) counts.set(d[1], (counts.get(d[1]) || 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-}
-
-export function applyFilters(deals, s) {
-  const needle = s.q.trim().toLowerCase();
-  const out = [];
-  for (const d of deals) {
-    if (s.category !== "All" && d[2] !== s.category) continue;
-    if (s.store !== "All" && d[1] !== s.store) continue;
-    if (s.lowsOnly && !d[6]) continue;
-    const pct = verdictOf(d[3], d[4]).pct;
-    if (pct < s.minPct) continue;
-    if (needle) {
-      const hay = (d[0] + " " + d[1] + " " + d[2]).toLowerCase();
-      if (!hay.includes(needle)) continue;
-    }
-    out.push(d);
+  function countsByCategory() {
+    var counts = {};
+    DEALS.forEach(function (d) { counts[d.c] = (counts[d.c] || 0) + 1; });
+    return counts;
   }
-  return sortDeals(out, s.sort);
-}
 
-export function sortDeals(list, sort) {
-  const arr = list.slice();
-  if (sort === "saving") arr.sort((a, b) => (b[4] - b[3]) - (a[4] - a[3]));
-  else if (sort === "pct") arr.sort((a, b) => verdictOf(b[3], b[4]).pct - verdictOf(a[3], a[4]).pct);
-  else if (sort === "price") arr.sort((a, b) => a[3] - b[3]);
-  else if (sort === "name") arr.sort((a, b) => a[0].localeCompare(b[0]));
-  return arr;
-}
+  function countsByStore() {
+    var counts = {};
+    DEALS.forEach(function (d) { counts[d.s] = (counts[d.s] || 0) + 1; });
+    return counts;
+  }
+
+  function applyFilters() {
+    var q = state.query.trim().toLowerCase();
+    var list = DEALS.filter(function (d) {
+      if (state.category !== "All" && d.c !== state.category) return false;
+      if (state.store !== "All" && d.s !== state.store) return false;
+      if (d.pct < state.minPct) return false;
+      if (state.lowsOnly && !d.nl) return false;
+      if (q && (d.n + " " + d.s + " " + d.c).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (state.sort === "save") list.sort(function (a, b) { return b.save - a.save; });
+    else if (state.sort === "pct") list.sort(function (a, b) { return b.pct - a.pct || b.save - a.save; });
+    else if (state.sort === "price") list.sort(function (a, b) { return a.p - b.p; });
+    return list;
+  }
+
+  function renderPills() {
+    var counts = countsByCategory();
+    var cats = Object.keys(counts).sort();
+    var html = '<button type="button" class="pill active" data-cat="All">All categories <span class="count">(' + DEALS.length + ')</span></button>';
+    cats.forEach(function (c) {
+      html += '<button type="button" class="pill" data-cat="' + c.replace(/"/g, "&quot;") + '">' + c + ' <span class="count">(' + counts[c] + ')</span></button>';
+    });
+    document.getElementById("category-pills").innerHTML = html;
+  }
+
+  function renderStoreOptions() {
+    var counts = countsByStore();
+    var stores = Object.keys(counts).sort();
+    var html = '<option value="All">All stores (' + DEALS.length + ')</option>';
+    stores.forEach(function (s) {
+      html += '<option value="' + s.replace(/"/g, "&quot;") + '">' + s + ' (' + counts[s] + ')</option>';
+    });
+    document.getElementById("store-filter").innerHTML = html;
+  }
+
+  function refresh() {
+    var list = applyFilters();
+    DealHuntRender.renderGrid(list);
+    document.getElementById("result-count").textContent =
+      "Showing " + list.length + " of " + DEALS.length + " deals" +
+      (state.category !== "All" ? " in " + state.category : "") +
+      (state.lowsOnly ? " · new lows only" : "");
+  }
+
+  window.DealHuntFilters = {
+    state: state, renderPills: renderPills, renderStoreOptions: renderStoreOptions, refresh: refresh
+  };
+})();

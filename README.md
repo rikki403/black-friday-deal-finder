@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/black-friday-deal-finder-01/rikki403/black-friday-deal-finder/rank.svg)](https://make.fun/bounty/black-friday-deal-finder-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 [![reward](https://make.fun/badge/black-friday-deal-finder-01/rikki403/black-friday-deal-finder/reward.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 
-DealHunt — a real Black Friday deal finder with 327 verified deals from 37 stores across 20 categories, $74,766.59 in total savings, 43 new lowest prices, and 23 same-product cross-store price compares. Every price was checked on 28 Nov 2026 against the store listing or a reputable roundup that names the store, and every card carries a "really a deal" verdict — REAL DEAL (40%+ off), GOOD (25–39%), OK (15–24%), or MODEST (under 15%) — with the evidence for new lows named on the card. Search, category pills, store and discount filters, four sort orders, a new-lows-only toggle, and a live result count make it a working finder, not a static list. Static files only: no build step, no network requests, works on desktop and phone.
+DealHunt — a real Black Friday deal finder with 379 verified deals from 44 stores, 68 new lowest prices, and $78,727 in total savings. Every sale price and regular price was checked by hand on 28 Nov 2026 against a named source, and every card carries a verdict (REAL DEAL at 40%+ off, GOOD DEAL at 25–39%, OK DEAL at 15–24%, MODEST below that) with the specific evidence behind it. The finder has live search, category pills, store and discount filters, sorting by biggest saving, a new-lows-only toggle, a new-lowest-prices strip spanning five different categories, top picks across categories, and 25 cross-store price comparisons of the same product at two stores. Static, offline, works on desktop and phone.
 
 ## Run it
 
@@ -12,7 +12,7 @@ DealHunt — a real Black Friday deal finder with 327 verified deals from 37 sto
 node main.ts
 ```
 
-This copies `app/` and `screenshots/` into `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes `dossier.json` there. To preview the site locally, serve the repo and open `app/index.html` — for example `python3 -m http.server` from the repo root, then `http://localhost:8000/app/index.html`.
+Open `app/index.html` in a browser, or serve the repo and visit it. No build step, no network requests — everything runs from the files in `app/`.
 
 ---
 

@@ -1,22 +1,23 @@
-// compare.js — the cross-store compare section: same product, cheapest first.
-import { money } from "./deals.js";
+/* DealHunt cross-store compare section. */
+(function () {
+  "use strict";
 
-function esc(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-export function renderCompare(el, moreEl, compares) {
-  el.innerHTML = compares.map((c) => {
-    const rows = c[2].slice().sort((a, b) => a[1] - b[1]);
-    const best = rows[0][1];
-    const body = rows.map(([store, price], i) => {
-      const tag = i === 0 ? '<span class="best">BEST PRICE</span>' : "";
-      return `<div class="cmp-row"><span>${esc(store)}${tag}</span><span><b>${money(price)}</b> <span class="reg">was ${money(c[1])}</span></span></div>`;
-    }).join("");
-    return `<div class="cmp"><h3>${esc(c[0])}</h3>${body}</div>`;
-  }).join("");
-  if (moreEl) {
-    const total = compares.reduce((t, c) => t + c[2].length, 0);
-    moreEl.textContent = compares.length + " products compared across " + total + " store prices — cheapest price highlighted in gold.";
+  function rowHTML(side, other, isBest) {
+    var cls = isBest ? "compare-row winner" : "compare-row";
+    return '<div class="' + cls + '"><span class="cstore">' + DealHuntRender.esc(side.s) +
+      '</span><span class="cprice">' + DealHuntRender.money(side.p) + '</span></div>';
   }
-}
+
+  function renderCompare() {
+    var html = COMPARE.map(function (c) {
+      var aBest = c.a.p < c.b.p, bBest = c.b.p < c.a.p;
+      var note = c.note || "";
+      return '<div class="compare-card"><h3>' + DealHuntRender.esc(c.n) + '</h3>' +
+        rowHTML(c.a, c.b, aBest) + rowHTML(c.b, c.a, bBest) +
+        (note ? '<p class="compare-note">' + DealHuntRender.esc(note) + '</p>' : '') + '</div>';
+    }).join("");
+    document.getElementById("compare-list").innerHTML = html;
+  }
+
+  window.DealHuntCompare = { renderCompare: renderCompare };
+})();
